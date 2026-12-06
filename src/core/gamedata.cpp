@@ -16,7 +16,7 @@
 namespace gg1 {
 using Json = nlohmann::json;
 static Json data;
-struct Segment { std::uintptr_t begin, end; int flags; std::string library; };
+struct Segment { std::uintptr_t begin, end; Elf64_Word flags; std::string library; };
 static std::vector<Segment> segments;
 static int Collect(dl_phdr_info* info, std::size_t, void*) {
     std::string path = info->dlpi_name ? info->dlpi_name : "";
@@ -34,7 +34,7 @@ static int Collect(dl_phdr_info* info, std::size_t, void*) {
     }
     return 0;
 }
-static const Segment* Find(const void* ptr, std::size_t size, int flags) {
+static const Segment* Find(const void* ptr, std::size_t size, Elf64_Word flags) {
     auto p = reinterpret_cast<std::uintptr_t>(ptr);
     for (const auto& s : segments)
         if ((s.flags & flags) == flags && p >= s.begin && p <= s.end && size <= s.end-p) return &s;
