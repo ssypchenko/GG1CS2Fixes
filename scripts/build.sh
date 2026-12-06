@@ -18,7 +18,7 @@ check_revision() {
 check_revision "$upstream" 2219d747ca1bf4bcfd3525e11dd76c721a16ca5c
 check_revision "$upstream/sdk" 64de8f6101e0697d935ff607b2da4e7dd3bc94c7
 check_revision "$upstream/hl2sdk-manifests" 1600a504c89d81e15938719336b7f750b8417d47
-check_revision "$metamod" "$(git -C "$metamod" rev-parse 'refs/tags/2.0.0.1494^{commit}')"
+check_revision "$metamod" 551efc551e811a88370d7d77e9199bc8dbfcde2a
 check_revision "$metamod/third_party/khook" f5ce34b57db77bc250520c9861cd9136e89cb836
 command -v ambuild >/dev/null
 command -v python3 >/dev/null

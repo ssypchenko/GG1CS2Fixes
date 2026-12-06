@@ -22,7 +22,7 @@ CON_COMMAND_F(gg1fixes_status, "Show GG1CS2Fixes module registration status", FC
 }
 CON_COMMAND_F(gg1fixes_stats, "Show GG1CS2Fixes activation counters", FCVAR_GAMEDLL) {
     for (std::size_t i=0;i<gg1::Count;++i)
-        Message("%-26s %llu\n",gg1::Names[i],static_cast<unsigned long long>(gg1::activations[i]));
+        Message("%-26s %llu\n",gg1::Names[i],static_cast<unsigned long long>(gg1::activations[i].load(std::memory_order_relaxed)));
 }
 CON_COMMAND_F(gg1fixes_version, "Show GG1CS2Fixes build information", FCVAR_GAMEDLL) {
     Message("%s | Linux x64 | CS2Fixes v2.2.1 | ServerListPlayersFix v2.2\n",PLUGIN_FULL_VERSION);

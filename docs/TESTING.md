@@ -15,3 +15,9 @@ Optional game checks:
 - Compare tick time and CPU against the same server without the plugin.
 
 Extended tests are optional. Report unperformed tests explicitly. Before any production use, at least compile, inspect the load log, and confirm ordinary players can connect. Retain the old plugin for rollback.
+
+Optional standalone module-manager mock test (does not load CS2 or Metamod):
+
+```bash
+g++ -std=c++20 -Wall -Wextra -Werror src/core/module_manager.cpp tests/module_manager_test.cpp -o /tmp/gg1-module-test && /tmp/gg1-module-test
+```

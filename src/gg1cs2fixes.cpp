@@ -45,6 +45,7 @@ bool GG1CS2Fixes::Load(PluginId id, ISmmAPI* ismm, char* error, size_t maxlen, b
         }
         const auto enabled=[](gg1::Id id) { return gg1::config.enabled[gg1::Index(id)]; };
         bool any=std::any_of(gg1::config.enabled.begin(),gg1::config.enabled.end(),[](bool v){return v;});
+        if (any && !KHook::__exported__khook) { V_snprintf(error,maxlen,"KHook is unavailable; check the Metamod version"); return false; }
         if (late && any) { V_snprintf(error,maxlen,"Restart the server to load enabled GG1CS2Fixes modules"); return false; }
         GET_V_IFACE_CURRENT(GetEngineFactory,g_pCVar,ICvar,CVAR_INTERFACE_VERSION);
         if (enabled(gg1::Id::Phantom)||enabled(gg1::Id::Cleanup)||enabled(gg1::Id::PlayerList)) {

@@ -8,6 +8,12 @@ Only F01, F03, F10, F12, F13, F14, F18 and M10 are included. All other CS2Fixes 
 
 Use a Linux x64 Steam Runtime 3-compatible build environment, AMBuild 2.2, Python 3, a C++20 compiler and lld. The build is never triggered automatically.
 
+Install AMBuild from the selected upstream revision in your build environment (a Python virtual environment is recommended):
+
+```bash
+python3 -m pip install 'git+https://github.com/alliedmodders/ambuild.git@5b0aa725beef33c9cf6a1b00659a010c3d9120d3'
+```
+
 Clone the exact upstream source and Metamod revisions, including submodules:
 
 ```bash

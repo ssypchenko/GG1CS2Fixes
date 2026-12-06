@@ -24,3 +24,5 @@ The manual build uses the exact upstream checkout for SDK/schema helpers and nlo
 | F14 | src/patches.cpp, src/mempatch.cpp, gamedata/cs2fixes.jsonc |
 | F18 | ServerListPlayersFix/serverlistplayersfix.cpp |
 | M10 | src/detours.cpp, TestActivator null-activator guard |
+
+Build references: Metamod `551efc551e811a88370d7d77e9199bc8dbfcde2a` (2.0.0.1494, prerelease); KHook `f5ce34b57db77bc250520c9861cd9136e89cb836`; AMBuild reference `5b0aa725beef33c9cf6a1b00659a010c3d9120d3` (8 November 2026). AMBuild revision is recommended but not verified by the build script. Native compilation and a full vulnerability review remain outstanding.

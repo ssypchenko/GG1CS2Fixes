@@ -3,6 +3,7 @@
 // See NOTICE and docs/UPSTREAM.md for attribution.
 #pragma once
 #include <array>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -30,7 +31,7 @@ struct Module {
 };
 extern Configuration config;
 extern std::array<State, Count> states;
-extern std::array<std::uint64_t, Count> activations;
+extern std::array<std::atomic<std::uint64_t>, Count> activations;
 extern const std::array<Module, Count> modules;
 bool LoadConfiguration(const std::string& path, std::string& error);
 bool Initialise(std::string& error);

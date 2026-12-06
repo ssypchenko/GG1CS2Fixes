@@ -6,7 +6,7 @@
 #include <exception>
 namespace gg1 {
 std::array<State, Count> states{};
-std::array<std::uint64_t, Count> activations{};
+std::array<std::atomic<std::uint64_t>, Count> activations{};
 // Register the game system last; no fallible module follows it.
 const std::array<Module, Count> modules = {
     GameBan(), PhantomClient(), Beam(), SpawnCleanup(), HammerId(), ServerList(), TestActivator(), LeakedSpawnGroups()
@@ -33,7 +33,7 @@ bool Shutdown() {
 }
 bool Initialise(std::string& error) {
     states.fill(State::Disabled);
-    activations.fill(0);
+    for (auto& counter : activations) counter.store(0, std::memory_order_relaxed);
     for (const auto& module : modules) {
         const auto i = Index(module.id);
         if (!config.enabled[i]) continue;
@@ -62,7 +62,7 @@ bool Initialise(std::string& error) {
     return true;
 }
 void Record(Id id, std::uint64_t count) {
-    activations[Index(id)] += count;
+    activations[Index(id)].fetch_add(count, std::memory_order_relaxed);
     if (config.logActivations) std::fprintf(stderr, "[GG1CS2Fixes] %s: %llu\n", Names[Index(id)], static_cast<unsigned long long>(count));
 }
 }

@@ -38,24 +38,25 @@ public:
 	{
 	}
 
-	void Destroy()
+	bool Destroy()
 	{
 		CBaseGameSystemFactory* pFactoryCurrent = *CBaseGameSystemFactory::sm_pFirst;
 		CBaseGameSystemFactory* pFactoryPrevious = nullptr;
 		while (pFactoryCurrent)
 		{
-			if (strcmp(pFactoryCurrent->m_pName, this->m_pName) == 0)
+			if (pFactoryCurrent == this)
 			{
 				if (pFactoryPrevious == nullptr)
 					*CBaseGameSystemFactory::sm_pFirst = pFactoryCurrent->m_pNext;
 				else
 					pFactoryPrevious->m_pNext = pFactoryCurrent->m_pNext;
 				delete this;
-				return;
+				return true;
 			}
 			pFactoryPrevious = pFactoryCurrent;
 			pFactoryCurrent = pFactoryCurrent->m_pNext;
 		}
+		return false;
 	}
 };
 

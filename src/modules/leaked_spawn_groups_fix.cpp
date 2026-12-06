@@ -45,7 +45,7 @@ bool Stop() {
     }
     auto* factory=CGameSystem::sm_Factory;
     factory->DestroyGameSystem(&g_GameSystem);
-    factory->Destroy();
+    if (!factory->Destroy()) { Panic("Game system factory removal failed. Stop the server.\n"); return false; }
     CGameSystem::sm_Factory=nullptr;
     return true;
 }
@@ -60,8 +60,15 @@ GS_EVENT_MEMBER(CGameSystem,PostSpawnGroupLoad) {
         if (!base) continue;
         auto* client=static_cast<CServerSideClient*>(base);
         auto& loaded=client->m_LoadedSpawnGroups;
-        // Match the original count-based repair; validate equal-count cases separately.
-        if (loaded.Count()==groups.Count()) continue;
+        // The loaded group vector is sorted. Check IDs as well as count.
+        bool matches = loaded.Count() == groups.Count();
+        if (matches) {
+            int i = 0;
+            for (const auto& group : groups) {
+                if (loaded[i++] != group.key) { matches = false; break; }
+            }
+        }
+        if (matches) continue;
         loaded.RemoveAll();
         for (const auto& group:groups) loaded.AddToTail(group.key);
         gg1::Record(gg1::Id::Leaked);

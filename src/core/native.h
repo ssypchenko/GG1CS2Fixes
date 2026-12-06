@@ -15,6 +15,7 @@
 #include "tier0/convar.h"
 #include "khook.hpp"
 #include "module_manager.h"
+PLUGIN_GLOBALVARS();
 #include <memory>
 #include <mutex>
 #include <string>
