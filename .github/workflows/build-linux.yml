@@ -1,0 +1,107 @@
+name: Build Linux
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout GG1CS2Fixes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: GG1CS2Fixes
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Checkout CS2Fixes v2.2.1 and SDK
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Source2ZE/CS2Fixes
+          ref: 2219d747ca1bf4bcfd3525e11dd76c721a16ca5c
+          path: CS2Fixes
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Checkout Metamod 2.0.0.1494
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: alliedmodders/metamod-source
+          ref: 551efc551e811a88370d7d77e9199bc8dbfcde2a
+          path: metamod-source
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Checkout AMBuild
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: alliedmodders/ambuild
+          ref: 5b0aa725beef33c9cf6a1b00659a010c3d9120d3
+          path: ambuild
+          persist-credentials: false
+
+      - name: Build in Steam Runtime 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=ghcr.io/source2ze/build-containers:steamrt3
+          docker pull --platform linux/amd64 "$image"
+          image_id="$(docker image inspect --format '{{.Id}}' "$image")"
+          docker image inspect --format '{{json .RepoDigests}}' "$image_id"
+          docker run --rm --platform linux/amd64 \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace/GG1CS2Fixes \
+            --entrypoint /bin/bash "$image_id" -euc '
+              git config --global --add safe.directory /workspace/GG1CS2Fixes
+              git config --global --add safe.directory /workspace/CS2Fixes
+              git config --global --add safe.directory /workspace/CS2Fixes/sdk
+              git config --global --add safe.directory /workspace/CS2Fixes/hl2sdk-manifests
+              git config --global --add safe.directory /workspace/metamod-source
+              git config --global --add safe.directory /workspace/metamod-source/third_party/khook
+              git config --global --add safe.directory /workspace/ambuild
+              cd /workspace/ambuild
+              python3 setup.py install
+              cd /workspace/GG1CS2Fixes
+              export CC=clang CXX=clang++
+              clang++ --version
+              python3 --version
+              bash scripts/build.sh /workspace/CS2Fixes /workspace/metamod-source
+            '
+
+      - name: Verify and stage package
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          packages=(GG1CS2Fixes/build/manual.*/package/cs2)
+          if [[ ${#packages[@]} -ne 1 ]]; then
+            printf 'Expected exactly one package directory; found %s\n' "${#packages[@]}" >&2
+            exit 1
+          fi
+          package="${packages[0]}"
+          test -s "$package/addons/metamod/gg1cs2fixes.vdf"
+          test -s "$package/addons/gg1cs2fixes/configs/modules.jsonc"
+          test -s "$package/addons/gg1cs2fixes/gamedata/gg1cs2fixes.jsonc"
+          binary="$package/addons/gg1cs2fixes/bin/linuxsteamrt64/gg1cs2fixes.so"
+          test -s "$binary"
+          file "$binary"
+          readelf -h "$binary"
+          mkdir -p "$RUNNER_TEMP/gg1-package"
+          cp -R "$package/." "$RUNNER_TEMP/gg1-package/"
+          cd "$RUNNER_TEMP/gg1-package"
+          find addons -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          printf 'Source commit: %s\n' "$GITHUB_SHA" > BUILD-INFO.txt
+          printf 'Build platform: Linux x64, Steam Runtime 3\n' >> BUILD-INFO.txt
+          printf 'Runtime compatibility has not been tested.\n' >> BUILD-INFO.txt
+
+      - name: Upload Linux package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: GG1CS2Fixes-linux
+          path: ${{ runner.temp }}/gg1-package/
+          if-no-files-found: error
+          retention-days: 30

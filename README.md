@@ -27,7 +27,7 @@ From this repository, run:
 bash scripts/build.sh /absolute/path/to/CS2Fixes /absolute/path/to/metamod-source
 ```
 
-The script verifies dependency revisions and creates a new build directory. It does not modify the source checkouts. No GitHub Actions workflow is installed. Metamod 2.0.0.1494 is a prerelease; the target server's exact version must be checked before deployment.
+The script verifies dependency revisions and creates a new build directory. It does not modify the source checkouts. The optional GitHub workflow runs only on manual dispatch; see below. Metamod 2.0.0.1494 is a prerelease; the target server's exact version must be checked before deployment.
 
 ## Configuration and deployment
 
@@ -36,3 +36,7 @@ After a successful build and review, stop the server. Back up the existing confi
 To roll back, stop the server, remove the GG1 VDF from `addons/metamod`, restore the previous ServerListPlayersFix loader if needed, and restart.
 
 See [source provenance](docs/UPSTREAM.md) and [verification status](docs/TESTING.md). GPL-3.0; original authors and notices retained.
+
+## Manual GitHub build
+
+Open [Actions — Build Linux](https://github.com/ssypchenko/GG1CS2Fixes/actions/workflows/build-linux.yml), select `Run workflow` on `main`, and start the build. Alternatively run `gh workflow run build-linux.yml --repo ssypchenko/GG1CS2Fixes --ref main`. No push, pull request or scheduled build is configured. A successful run publishes an installation artifact named `GG1CS2Fixes-linux` for 30 days, not a GitHub Release. The Steam Runtime 3 image tag follows upstream; the resolved image digest is recorded in each run log.
