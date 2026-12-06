@@ -52,8 +52,11 @@ jobs:
           docker pull --platform linux/amd64 "$image"
           image_id="$(docker image inspect --format '{{.Id}}' "$image")"
           docker image inspect --format '{{json .RepoDigests}}' "$image_id"
+          mkdir -p "$RUNNER_TEMP/gg1-package"
           docker run --rm --platform linux/amd64 \
             --volume "$GITHUB_WORKSPACE:/workspace" \
+            --volume "$RUNNER_TEMP/gg1-package:/output" \
+            --env "HOST_UID=$(id -u)" --env "HOST_GID=$(id -g)" \
             --workdir /workspace/GG1CS2Fixes \
             --entrypoint /bin/bash "$image_id" -euc '
               git config --global --add safe.directory /workspace/GG1CS2Fixes
@@ -70,19 +73,22 @@ jobs:
               clang++ --version
               python3 --version
               bash scripts/build.sh /workspace/CS2Fixes /workspace/metamod-source
+              shopt -s nullglob
+              packages=(build/manual.*/package/cs2)
+              if [[ ${#packages[@]} -ne 1 ]]; then
+                echo "Expected exactly one package directory; found ${#packages[@]}" >&2
+                exit 1
+              fi
+              cp -R "${packages[0]}/." /output/
+              chown -R "$HOST_UID:$HOST_GID" /output
+              chmod -R u+rX /output
             '
 
       - name: Verify and stage package
         shell: bash
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          packages=(GG1CS2Fixes/build/manual.*/package/cs2)
-          if [[ ${#packages[@]} -ne 1 ]]; then
-            printf 'Expected exactly one package directory; found %s\n' "${#packages[@]}" >&2
-            exit 1
-          fi
-          package="${packages[0]}"
+          package="$RUNNER_TEMP/gg1-package"
           test -s "$package/addons/metamod/gg1cs2fixes.vdf"
           test -s "$package/addons/gg1cs2fixes/configs/modules.jsonc"
           test -s "$package/addons/gg1cs2fixes/gamedata/gg1cs2fixes.jsonc"
@@ -90,9 +96,7 @@ jobs:
           test -s "$binary"
           file "$binary"
           readelf -h "$binary"
-          mkdir -p "$RUNNER_TEMP/gg1-package"
-          cp -R "$package/." "$RUNNER_TEMP/gg1-package/"
-          cd "$RUNNER_TEMP/gg1-package"
+          cd "$package"
           find addons -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           printf 'Source commit: %s\n' "$GITHUB_SHA" > BUILD-INFO.txt
           printf 'Build platform: Linux x64, Steam Runtime 3\n' >> BUILD-INFO.txt
