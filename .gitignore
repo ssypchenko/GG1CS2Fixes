@@ -1,0 +1,5 @@
+/build/
+/.deps/
+/.build/
+*.zip
+__pycache__/

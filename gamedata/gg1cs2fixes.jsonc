@@ -1,0 +1,53 @@
+{
+    "Signatures": {
+        "GameSystem_Think_CheckSteamBan": {
+            "library": "server",
+            "linux": "55 48 89 E5 41 57 41 56 41 55 41 54 53 48 83 EC ? 48 8B 05 ? ? ? ? 44 8B 68 ? 45 85 ED 0F 8E ? ? ? ? 8B 15"
+        },
+        "CCSGameRules__sm_mapGcBanInformation": {
+            "library": "server",
+            "linux": "48 8D 35 ? ? ? ? 89 C2 48 63 46"
+        },
+        "GetFreeClient": {
+            "library": "engine",
+            "linux": "55 48 89 E5 41 57 41 56 49 89 FE 41 55 41 54 53 48 83 EC ? 8B 87"
+        },
+        "SetBeamOrigin": {
+            "library": "server",
+            "linux": "55 48 89 E5 41 54 49 89 F4 53 48 89 FB 48 83 EC ? 0F 1F 80"
+        },
+        "SetBeamEndPos": {
+            "library": "server",
+            "linux": "55 48 89 E5 41 57 41 56 41 55 41 54 49 89 F4 53 48 89 FB 48 81 EC ? ? ? ? 66 0F 1F 44 00"
+        },
+        "CGameEntitySystem_CreateEntities": {
+            "library": "server",
+            "linux": "55 48 89 E5 41 57 41 56 48 8D 85 ? ? ? ? 49 89 D6"
+        },
+        "CEntityIdentity_AcceptInput": {
+            "library": "server",
+            "linux": "55 48 89 E5 41 57 41 56 4C 8D BD ? ? ? ? 4D 89 CE"
+        },
+        "IGameSystem_InitAllSystems_pFirst": {
+            "library": "server",
+            "linux": "4C 8B 35 ? ? ? ? 4D 85 F6 75 ? E9"
+        },
+        "IGameSystem_LoopPostInitAllSystems_pEventDispatcher": {
+            "library": "server",
+            "linux": "4C 8B 25 ? ? ? ? 48 8B 05 ? ? ? ? 8B 35"
+        },
+        "IGameSystem_LoopDestroyAllSystems_s_GameSystems": {
+            "library": "server",
+            "linux": "8B 05 ? ? ? ? 89 C2 83 EA ? 0F 88 ? ? ? ? 4C 8D 3D"
+        },
+        "SetSchemaHammerUniqueId": {
+            "library": "server",
+            "linux": "75 ? 48 8B 03 48 89 DF FF 90 ? ? ? ? 84 C0 74 ? 48 8D 05"
+        }
+    },
+    "Patches": {
+        "SetSchemaHammerUniqueId": {
+            "linux": "EB"
+        }
+    }
+}

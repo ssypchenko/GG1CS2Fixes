@@ -1,0 +1,70 @@
+# vim: set sts=2 ts=8 sw=2 tw=99 et ft=python: 
+import os
+
+project = builder.LibraryProject(MMSPlugin.metadata["name"])
+
+for sdk_target in MMSPlugin.sdk_targets:
+  sdk = sdk_target.sdk
+  cxx = sdk_target.cxx
+
+  if cxx.target.platform != 'linux' or cxx.target.arch != 'x86_64' or sdk['name'] != 'cs2':
+    raise Exception('GG1CS2Fixes supports only CS2 Linux x64')
+  upstream = os.environ['GG1_UPSTREAM']
+  binary = MMSPlugin.HL2Library(builder, cxx, project, sdk)
+
+  binary.compiler.cxxincludes += [
+    os.path.join(builder.sourcePath, 'src'),
+    upstream,
+    os.path.join(upstream, 'src', 'cs2_sdk'),
+    os.path.join(upstream, 'src', 'utils'),
+    os.path.join(upstream, 'public'),
+  ]
+  binary.sources += [
+    'src/gg1cs2fixes.cpp',
+    'src/core/configuration.cpp',
+    'src/core/module_manager.cpp',
+    'src/core/gamedata.cpp',
+    'src/core/diagnostics.cpp',
+    'src/modules/game_ban_fix.cpp',
+    'src/modules/phantom_client_fix.cpp',
+    'src/modules/beam_fix.cpp',
+    'src/modules/spawn_group_cleanup_fix.cpp',
+    'src/modules/leaked_spawn_groups_fix.cpp',
+    'src/modules/hammer_unique_id_fix.cpp',
+    'src/modules/server_list_players_fix.cpp',
+    'src/modules/test_activator_crash_fix.cpp'
+]
+  binary.sources += [
+    os.path.join(upstream, 'src', 'cs2_sdk', 'schema.cpp'),
+    os.path.join(sdk['path'], 'entity2', 'entitysystem.cpp'),
+    os.path.join(sdk['path'], 'entity2', 'entityidentity.cpp'),
+    os.path.join(sdk['path'], 'entity2', 'entitykeyvalues.cpp'),
+    os.path.join(sdk['path'], 'tier0_perproject', 'keyvalues3.cpp'),
+  ]
+
+  protoc_builder = builder.tools.Protoc(protoc = sdk_target.protoc, sources = [
+    os.path.join(sdk['path'], 'common', 'valveextensions.proto'),
+    os.path.join(sdk['path'], 'common', 'network_connection.proto'),
+    os.path.join(sdk['path'], 'common', 'source2_steam_stats.proto'),
+    os.path.join(sdk['path'], 'common', 'netmessages.proto'),
+    os.path.join(sdk['path'], 'common', 'networkbasetypes.proto'),
+    os.path.join(sdk['path'], 'common', 'engine_gcmessages.proto'),
+    os.path.join(sdk['path'], 'gcsdk', 'steammessages.proto'),
+    os.path.join(sdk['path'], 'gcsdk', 'gcsdk_gcmessages.proto'),
+    os.path.join(sdk['path'], 'game', 'shared', 'gameevents.proto'),
+    os.path.join(sdk['path'], 'game', 'shared', 'te.proto'),
+    os.path.join(sdk['path'], 'game', 'shared', 'usercmd.proto'),
+    os.path.join(sdk['path'], 'game', 'shared', 'usermessages.proto'),
+    os.path.join(sdk['path'], 'game', 'shared', 'cs', 'cs_gameevents.proto'),
+    os.path.join(sdk['path'], 'game', 'shared', 'cs', 'cs_usercmd.proto'),
+    os.path.join(sdk['path'], 'game', 'shared', 'cstrike15', 'cstrike15_gcmessages.proto'),
+    os.path.join(sdk['path'], 'game', 'shared', 'cstrike15', 'cstrike15_usermessages.proto'),
+    os.path.join(sdk['path'], 'networksystem', 'networksystem_protomessages.proto'),
+  ])
+  protoc_builder.protoc.includes += [
+    os.path.join(sdk['path'], 'gcsdk'),
+  ]
+
+  binary.custom = [protoc_builder]
+
+MMSPlugin.tasks += builder.Add(project)

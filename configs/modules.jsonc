@@ -1,0 +1,21 @@
+{
+    "ConfigVersion": 1,
+    "Modules": {
+        "GameBanFix": true,
+        "PhantomClientFix": true,
+        "BeamFix": true,
+        "SpawnGroupCleanupFix": true,
+        "LeakedSpawnGroupsFix": true,
+        "HammerUniqueIdFix": true,
+        "ServerListPlayersFix": {
+            "Enabled": true,
+            "UpdateIntervalSeconds": 5
+        },
+        "TestActivatorCrashFix": true
+    },
+    "Logging": {
+        "Level": "Information",
+        "LogModuleInitialisation": true,
+        "LogFixActivations": false
+    }
+}

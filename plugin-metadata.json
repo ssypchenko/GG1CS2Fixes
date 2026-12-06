@@ -1,0 +1,11 @@
+{
+    "name": "gg1cs2fixes",
+    "alias": "gg1cs2fixes",
+    "display_name": "GG1CS2Fixes",
+    "description": "Selected CS2 engine fixes for GunGame",
+    "author": "Source2ZE contributors, Poggu and GG1 contributors",
+    "url": "https://github.com/ssypchenko/GG1CS2Fixes",
+    "log_tag": "GG1CS2Fixes",
+    "license": "GPL-3.0",
+    "version": "1.0.0-dev"
+}
