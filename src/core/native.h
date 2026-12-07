@@ -28,6 +28,7 @@ void Message(const char* format, ...);
 void Panic(const char* format, ...);
 
 namespace gg1 {
+void PrintServerListDiagnostics();
 // KHook's Configure and Add queue registration. Check that the API accepted
 // the request; this does not establish that the asynchronous patch has run.
 template<class Hook> class CheckedFunction : public Hook {
